@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peanut Rx *AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Archivo+Black&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* peanut-shell yellow leads; roasted-skin russet is the accent; dark brown ink.
+     layout: shell-yellow masthead with peanut pods, then one column of cream working panels */
+  --bg:#faf4e3; --surface:#fffdf6; --ink:#33240f; --muted:#6f6046; --line:#e7d8b3; --accent:#9a3f1f; --on-accent:#fff8e6;
+  --brand:#efc75e; --on-brand:#33240f; --series2:#4d3a1e; --wet:#2f74b5; --low:#2e7d4f; --med:#8f7400; --high:#b3261e;
+  --shell:#e9c273; --shell-line:#a5762c; --leaf:#4f8a3c;
+  --display:"Archivo Black","Archivo",system-ui,sans-serif;
+  --label:"Archivo",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#19140b; --surface:#241c10; --ink:#f6ecd6; --muted:#b9aa8c; --line:#3d301b; --accent:#e79a62; --on-accent:#23150a;
+    --brand:#4a3716; --on-brand:#f8e7bb; --series2:#d8c39a; --wet:#7db7e2; --low:#7fcf8f; --med:#e3c14d; --high:#f0806f;
+    --shell:#e3b962; --shell-line:#a87a3a; --leaf:#7fbf6a; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#19140b; --surface:#241c10; --ink:#f6ecd6; --muted:#b9aa8c; --line:#3d301b; --accent:#e79a62; --on-accent:#23150a;
+    --brand:#4a3716; --on-brand:#f8e7bb; --series2:#d8c39a; --wet:#7db7e2; --low:#7fcf8f; --med:#e3c14d; --high:#f0806f;
+    --shell:#e3b962; --shell-line:#a87a3a; --leaf:#7fbf6a; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+main{max-width:860px;margin:0 auto;padding:20px 16px 56px;display:flex;flex-direction:column;gap:16px}
+header{background:var(--brand);color:var(--on-brand);border-radius:14px;padding:22px 20px 0;display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:end;overflow:hidden;border-bottom:6px solid var(--shell-line)}
+header .txt{padding-bottom:20px}
+header .plant{width:250px;height:144px;display:block;align-self:center;margin-bottom:10px}
+@media (max-width:620px){header{grid-template-columns:1fr}header .plant{width:210px;height:121px;justify-self:end;margin-top:-14px}}
+.strip{display:block;width:100%;height:26px}
+h1{font-family:var(--display);color:var(--on-brand);font-size:2.2rem;line-height:1.1;margin:0;text-wrap:balance;letter-spacing:.01em;text-transform:uppercase}
+h1 em{font-style:normal;color:var(--accent)}
+h2{font-family:var(--label);font-weight:800;font-size:.95rem;margin:0 0 12px;text-wrap:balance;text-transform:uppercase;letter-spacing:.03em;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center}
+h2 .podic{grid-row:1 / span 2;width:22px;height:42px;transform:rotate(18deg)}
+h2 .step{color:var(--ink);font-family:var(--display);font-size:1.6rem;line-height:1.05;letter-spacing:.01em}
+.sub{color:var(--on-brand);opacity:.85;margin:6px 0 0;max-width:56ch;font-size:.95rem}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+:root[data-theme="dark"] h2 .step{color:var(--ink)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) h2 .step{color:var(--ink)}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.82rem;color:var(--muted);min-width:0}
+select,input[type=date],input[type=number]{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%;min-width:0}
+button.act{font:inherit;font-weight:600;color:var(--on-accent);background:var(--accent);box-shadow:0 2px 0 var(--shell-line);border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+button.ghost{font:inherit;font-weight:600;color:var(--ink);background:none;border:2px solid var(--shell-line);background:var(--brand);color:var(--on-brand);border-radius:99px;padding:7px 12px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.risks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.risk{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:12px}
+.risk .nm{font-size:.82rem;color:var(--muted)}
+.risk .row{display:flex;align-items:baseline;gap:10px;margin-top:2px}
+.risk .pts{font-family:var(--label);font-weight:800;font-size:1.7rem;font-variant-numeric:tabular-nums}
+.pill{font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px;border:1px solid var(--c);color:var(--c);text-transform:uppercase;letter-spacing:.04em}
+.meter{display:flex;gap:3px;margin-top:8px;color:var(--c)}
+.meter svg{width:13px;height:25px;min-width:0}
+.call{border-left:6px solid var(--c);padding:14px 16px;border-radius:10px;background:var(--bg);position:relative;overflow:hidden}
+.call .wm{position:absolute;right:4px;bottom:2px;width:110px;height:64px;opacity:.55}
+.call>*:not(.wm){position:relative;max-width:calc(100% - 84px)}
+.call .when{font-size:.85rem;color:var(--muted)}
+.call .what{font-family:var(--label);font-weight:800;font-size:1.45rem;line-height:1.2;margin:2px 0 6px;color:var(--c)}
+.call p{margin:2px 0;font-size:.95rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.fact{font-size:.82rem;color:var(--muted)}
+.fact b{display:block;font-size:1.15rem;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chartwrap{overflow-x:auto}
+.chartwrap svg{display:block;width:100%;min-width:520px;height:auto}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--brand);color:var(--on-brand);font-family:var(--label);font-weight:700;font-size:.8rem;padding:6px 10px;border-bottom:0}
+td{padding-left:10px}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:.8rem;border:1px solid var(--line);border-radius:99px;padding:2px 4px 2px 10px;display:flex;gap:4px;align-items:center}
+.chip button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:1rem;line-height:1}
+.note{font-size:.85rem;color:var(--muted);max-width:68ch}
+.note li{margin:4px 0}
+.err{color:var(--high);font-size:.85rem;margin-top:6px}
+.outlook{border-top:6px solid var(--accent)}
+.src{font-size:.8rem;color:var(--muted);margin:10px 0 0;max-width:72ch}
+a{color:var(--ink)}
+footer{font-size:.9rem;color:var(--on-brand);background:var(--brand);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+footer svg{width:18px;height:34px;flex:none;transform:rotate(-20deg)}
+footer b{color:var(--accent)}
+h3{font-family:var(--label);font-weight:800;font-size:.9rem;text-transform:uppercase;letter-spacing:.03em;margin:20px 0 8px}
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:14px}
+.ans{background:var(--brand);color:var(--on-brand);border:2px solid var(--shell-line);border-radius:12px;padding:14px 16px}
+.ans .q{font-family:var(--label);font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.ans .a{font-family:var(--display);font-size:2.1rem;line-height:1.1;margin:4px 0 6px}
+.ans .a small{font-family:var(--label);font-weight:700;font-size:1rem}
+.ans p{margin:0;font-size:.9rem}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid var(--accent);vertical-align:middle;margin-right:5px}
+.dot.on{background:var(--accent)}
+.st{font-size:.75rem;font-weight:700;padding:1px 8px;border-radius:99px;border:1px solid var(--c);color:var(--c);white-space:nowrap}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.about>div{border:1px solid var(--line);border-top:4px solid var(--brand);border-radius:10px;padding:12px 14px;background:var(--bg)}
+.about h3{margin:0 0 6px}
+.about ul{margin:0;padding-left:18px;font-size:.85rem;color:var(--muted)}
+.about li{margin:4px 0}
+@media (max-width:600px){.plan th:last-child,.plan td:last-child{display:none}.plan th,.plan td{padding-right:6px}}
+input[type=range]{width:100%;accent-color:var(--accent)}
+details summary{cursor:pointer;color:var(--ink);text-decoration:underline;font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="pod" viewBox="0 0 20 38"><path d="M10 1.5c-5 0-8 3.8-8 8 0 3.2 2 4.4 2 7.5s-2 4.3-2 7.5c0 5 3.6 8.5 8 8.5s8-3.5 8-8.5c0-3.2-2-4.4-2-7.5s2-4.3 2-7.5c0-4.2-3-8-8-8z" fill="var(--shell)" stroke="var(--shell-line)" stroke-width="1.4"/>
+    <path d="M6 6c1 2 1 4 0 6M10 4.5c1 2.5 1 5.5 0 8M14 6c1 2 1 4 0 6M6 22c1 2.5 1 5 0 7.5M10 21c1 3 1 7 0 10M14 22c1 2.5 1 5 0 7.5" fill="none" stroke="var(--shell-line)" stroke-width=".9" opacity=".7"/></symbol>
+  <symbol id="leaf4" viewBox="-18 -12 36 24"><g fill="var(--leaf)"><ellipse cx="-8" cy="-5" rx="8" ry="4.5" transform="rotate(-22 -8 -5)"/><ellipse cx="8" cy="-5" rx="8" ry="4.5" transform="rotate(22 8 -5)"/><ellipse cx="-8" cy="5" rx="8" ry="4.5" transform="rotate(22 -8 5)"/><ellipse cx="8" cy="5" rx="8" ry="4.5" transform="rotate(-22 8 5)"/></g></symbol>
+  <linearGradient id="shellg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e0a6"/><stop offset=".55" stop-color="#e6bd6c"/><stop offset="1" stop-color="#c8923f"/></linearGradient>
+  <radialGradient id="kern" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#cf6a45"/><stop offset="1" stop-color="#84301a"/></radialGradient>
+  <pattern id="net" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 5h10M5 0v10" stroke="#9b6b2c" stroke-width=".9" opacity=".38"/></pattern>
+  <symbol id="bigpod" viewBox="0 0 124 60">
+    <path d="M30 6C12 6 4 18 4 30c0 13 10 24 26 24 13 0 18-7 32-7s19 7 32 7c16 0 26-11 26-24 0-12-8-24-26-24-13 0-18 7-32 7S43 6 30 6z" fill="url(#shellg)" stroke="#9b6b2c" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M30 6C12 6 4 18 4 30c0 13 10 24 26 24 13 0 18-7 32-7s19 7 32 7c16 0 26-11 26-24 0-12-8-24-26-24-13 0-18 7-32 7S43 6 30 6z" fill="url(#net)"/>
+    <path d="M10 30c18-9 34-6 52-4s34 4 52-3M14 40c16-5 32-3 48-2s32 3 46-2M16 20c14-5 30-3 46 0s30 2 42-3" fill="none" stroke="#9b6b2c" stroke-width="1" opacity=".35"/>
+    <ellipse cx="30" cy="18" rx="15" ry="6" fill="#fff" opacity=".35" transform="rotate(-10 30 18)"/><ellipse cx="92" cy="18" rx="13" ry="5" fill="#fff" opacity=".25" transform="rotate(8 92 18)"/>
+  </symbol>
+  <symbol id="plant" viewBox="0 0 260 150">
+    <ellipse cx="132" cy="80" rx="124" ry="64" fill="#fff8e2" opacity=".6"/>
+    <use href="#leaf4" x="150" y="2" width="78" height="52" transform="rotate(18 189 28)"/><use href="#leaf4" x="34" y="0" width="66" height="44" transform="rotate(-24 67 22)"/>
+    <use href="#bigpod" x="40" y="18" width="150" height="73" transform="rotate(-14 115 54)"/>
+    <use href="#bigpod" x="104" y="64" width="140" height="68" transform="rotate(9 174 98)"/>
+    <g transform="translate(18,88) rotate(-6 44 24)">
+      <path d="M3 16C3 4 17 1 30 7c8 4 14 4 22 0C65 1 85 4 85 16c0 16-16 26-33 26-8 0-14-4-22-4C15 38 3 30 3 16z" fill="#d8a955" stroke="#9b6b2c" stroke-width="2.2" stroke-linejoin="round"/>
+      <ellipse cx="24" cy="19" rx="16" ry="12" fill="#b98538"/><ellipse cx="64" cy="19" rx="16" ry="12" fill="#b98538"/>
+      <ellipse cx="24" cy="17" rx="13.5" ry="10" fill="url(#kern)"/><ellipse cx="64" cy="17" rx="13.5" ry="10" fill="url(#kern)"/>
+      <path d="M13 15c7-4 15-4 22 0M53 15c7-4 15-4 22 0" fill="none" stroke="#5f2212" stroke-width="1" opacity=".6"/>
+      <ellipse cx="19" cy="12" rx="4.5" ry="2" fill="#fff" opacity=".45"/><ellipse cx="59" cy="12" rx="4.5" ry="2" fill="#fff" opacity=".45"/>
+    </g>
+  </symbol>
+  <pattern id="podpat" width="54" height="26" patternUnits="userSpaceOnUse"><use href="#pod" x="6" y="-6" width="20" height="38" transform="rotate(62 16 13)"/><use href="#pod" x="33" y="-6" width="20" height="38" transform="rotate(-62 43 13)" opacity=".55"/></pattern>
+</defs></svg>
+<header>
+  <div class="txt">
+    <h1>Peanut Rx <em>*AI</em></h1>
+    <p class="sub" data-i="sub"></p>
+  </div>
+  <svg class="plant" viewBox="0 0 260 150" aria-hidden="true"><use href="#plant"/></svg>
+</header>
+<svg class="strip" aria-hidden="true"><rect width="100%" height="26" fill="url(#podpat)"/></svg>
+
+<section class="panel outlook">
+  <h2><svg class="podic" viewBox="0 0 20 38" aria-hidden="true"><use href="#pod"/></svg><span class="step">Future Weather Outlook</span><span>Southeast Alabama, next 12 months</span></h2>
+  <div class="chartwrap"><svg id="outlook" viewBox="0 0 920 420" style="min-width:820px" role="img" aria-label="Twelve-month weather outlook with peanut crop calendar"></svg></div>
+  <div class="legend">
+    <span><i style="background:var(--wet);height:10px"></i>Rain bar: NOAA favors wetter</span>
+    <span><i style="background:var(--wet);opacity:.45;height:10px"></i>Wet lean, fading</span>
+    <span><i style="background:var(--muted);opacity:.45;height:10px"></i>No signal yet</span>
+    <span>▲ Your planting date</span><span>▼ Calendar spray</span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><svg class="podic" viewBox="0 0 20 38" aria-hidden="true"><use href="#pod"/></svg><span class="step">STEP 1</span><span data-i="h_field"></span></h2>
+  <div class="grid">
+    <label><span data-i="f_variety"></span><select id="variety"></select></label>
+    <label><span data-i="f_plant"></span><input type="date" id="planting" value="2027-05-15"></label>
+    <label><span data-i="f_stand"></span><input type="number" id="stand" min="1" max="8" step="0.5" value="4"></label>
+    <label><span data-i="f_insect"></span><select id="insecticide">
+      <option value="thimet_20g">Thimet 20G</option><option value="velum_total">Velum Total</option>
+      <option value="other" data-i="o_other"></option><option value="none" data-i="o_none"></option></select></label>
+    <label><span data-i="f_row"></span><select id="row"><option value="single" data-i="o_single"></option><option value="twin" data-i="o_twin"></option></select></label>
+    <label><span data-i="f_till"></span><select id="tillage"><option value="conventional" data-i="o_conv"></option><option value="reduced" data-i="o_red"></option></select></label>
+    <label><span data-i="f_classic"></span><select id="classic"><option value="0" data-i="o_no"></option><option value="1" data-i="o_yes"></option></select></label>
+    <label><span data-i="f_rot"></span><select id="rotation"><option>0</option><option selected>1</option><option>2</option><option value="3">3+</option></select></label>
+    <label><span data-i="f_hist"></span><select id="history"><option value="1" data-i="o_yes"></option><option value="0" data-i="o_no"></option></select></label>
+    <label><span data-i="f_irr"></span><select id="irrigated"><option value="1" data-i="o_yes"></option><option value="0" data-i="o_no"></option></select></label>
+  </div>
+</section>
+
+<section class="panel">
+  <h2><svg class="podic" viewBox="0 0 20 38" aria-hidden="true"><use href="#pod"/></svg><span class="step">STEP 2</span><span data-i="h_rx"></span></h2>
+  <div class="risks" id="risks"></div>
+</section>
+
+<section class="panel">
+  <h2><svg class="podic" viewBox="0 0 20 38" aria-hidden="true"><use href="#pod"/></svg><span class="step">STEP 3</span><span data-i="h_weather"></span></h2>
+  <div class="seg">
+    <button class="ghost" type="button" id="ex-wet" data-i="b_wet"></button>
+    <button class="ghost" type="button" id="ex-dry" data-i="b_dry"></button>
+    <label style="flex:1;min-width:200px"><span data-i="f_upload"></span><input type="file" id="csv" accept=".csv,text/csv"></label>
+  </div>
+  <p class="note" id="wx-status" style="margin:10px 0 0"></p>
+  <div class="err" id="wx-err"></div>
+  <details style="margin-top:8px"><summary data-i="csv_help_t"></summary><p class="note" data-i="csv_help"></p></details>
+</section>
+
+<section class="panel plan">
+  <h2><svg class="podic" viewBox="0 0 20 38" aria-hidden="true"><use href="#pod"/></svg><span class="step">STEP 4</span><span>When to spray and how many times</span></h2>
+  <label><span id="asof-label"></span><input type="range" id="asof" min="0" max="140" value="75"></label>
+  <div class="answers" id="answers"></div>
+  <div class="call" id="call" style="margin-top:12px"></div>
+  <div class="facts" id="facts"></div>
+  <h3>Disease pressure and spray timing</h3>
+  <div class="chartwrap"><svg id="chart" viewBox="0 0 720 300" role="img" aria-label="Disease pressure this season with past and projected sprays"></svg></div>
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>Leaf spot pressure</span>
+    <span><i style="background:var(--series2)"></i>White mold pressure</span>
+    <span><b class="dot on"></b>Spray done</span>
+    <span><b class="dot"></b>Spray projected</span>
+    <span>▼ 14-day calendar program</span>
+  </div>
+  <h3>Spray schedule</h3>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Date</th><th>Day</th><th>Spray</th><th>Status</th><th>Reason</th></tr></thead><tbody id="recs"></tbody></table></div>
+</section>
+
+<section class="panel">
+  <h2><svg class="podic" viewBox="0 0 20 38" aria-hidden="true" style="width:16px;height:30px;grid-row:1"><use href="#pod"/></svg><span data-i="h_log"></span></h2>
+  <div class="seg">
+    <label style="flex:1;min-width:140px"><span data-i="f_spdate"></span><input type="date" id="sp-date"></label>
+    <label style="flex:1;min-width:140px"><span data-i="f_sptarget"></span><select id="sp-target">
+      <option value="ls" data-i="o_ls"></option><option value="both" data-i="o_both"></option><option value="wm" data-i="o_wm"></option></select></label>
+    <button class="act" type="button" id="sp-add" data-i="b_add" style="align-self:flex-end"></button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <p class="note" id="mode-note" style="margin:10px 0 0"></p>
+</section>
+
+<section class="panel">
+  <h2><svg class="podic" viewBox="0 0 20 38" aria-hidden="true" style="width:16px;height:30px;grid-row:1"><use href="#pod"/></svg><span data-i="h_about"></span></h2>
+  <div class="about">
+    <div><h3>Status</h3><ul>
+      <li>Research prototype, not an official university or manufacturer tool.</li>
+      <li>Not yet validated against field disease or yield data.</li>
+      <li>Follow the product label and check with your county Extension agent.</li></ul></div>
+    <div><h3>Spray timing and count</h3><ul>
+      <li>Risk points come from the 2026 Peanut Rx card.</li>
+      <li>Daily thresholds are uncalibrated starting values from AU-Pnuts, Virginia leaf spot hours and Florida stem rot research.</li>
+      <li>Days after today use made-up dry, typical and wet weather, not a forecast.</li></ul></div>
+    <div><h3>Weather outlook</h3><ul>
+      <li>NOAA Climate Prediction Center, as of December 3, 2026: <a href="https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml">El Niño discussion</a> (November 12) and <a href="https://www.cpc.ncep.noaa.gov/products/predictions/long_range/fxus05.html">seasonal outlook</a> (October 15).</li>
+      <li>Rain and temperature values are Dothan, AL normals for 2006 to 2020; bar color shows NOAA's lean. These are odds, not daily forecasts.</li>
+      <li>Crop rows follow your planting date with typical runner-type timing.</li>
+      <li>The panel does not update by itself. NOAA's next update is due December 10, 2026.</li></ul></div>
+  </div>
+  <p class="src">Nothing you enter leaves your browser.</p>
+</section>
+<footer><svg viewBox="0 0 20 38" aria-hidden="true"><use href="#pod"/></svg><span><b>Technical support:</b> Charles Chen and Bo Cheng, Auburn University</span></footer>
+</main>
+
+<script>
+/* ───────── model (ported from peanut_dss v0.1) ───────── */
+const VARIETY={"Arnie":[5,20,20],"AU NPL 17":[10,15,15],"Bailey II":[10,25,10],"DG 913":[10,20,20],"Emory":[10,30,15],"Florida Fancy":[25,20,20],"FloRun 52N":[10,20,20],"FloRun 331":[20,20,15],"FloRun 725":[5,15,10],"FloRun T61":[10,25,15],"Georgia-06G":[10,20,20],"Georgia-09B":[20,25,25],"Georgia-12Y":[5,15,10],"Georgia-14N":[10,15,15],"Georgia-16HO":[10,25,20],"Georgia-18RU":[15,25,20],"Georgia-20VHO":[10,20,20],"Georgia-21GR":[10,20,20],"Georgia-22MPR":[5,20,20],"Georgia Green":[30,20,25],"NC 20":[10,20,10],"TifNV-HG":[10,20,20],"TifNV-HiOL":[10,15,15],"TUFRunner 297":[10,25,20],"TUFRunner 511":[20,30,15]};
+const INSECT={none:[15,5,0],other:[15,5,0],velum_total:[15,0,0],thimet_20g:[5,0,0]};
+const ROWP={single:[10,0,5],twin:[5,0,0]}, TILL={conventional:[15,10,0],reduced:[5,0,5]};
+const ROT=[[0,25,25],[0,15,15],[0,10,10],[0,5,5]];
+const P={lsRh:95,lsT:[16,30],lsThr:{high:36,medium:48,low:60},lsProtect:10,lsStart:30,
+  aupRain:2.5,aupFirst:6,aupNext:3,aupProtect:10,aupEmerge:10,
+  wmRh:90,wmSt:[25,35],wmWin:14,wmThr:{high:60,medium:90,low:120},wmProtect:21,wmStart:45,
+  maxInt:{high:14,medium:21,low:28},lastSpray:125,season:160};
+const CAL=[35,45,60,75,90,105,120];
+const cat=(x,hi,med)=>x>=hi?"high":x>=med?"medium":"low";
+
+function plantPts(d){const m=+d.slice(5,7),day=+d.slice(8,10),k=m*100+day;
+  if(k<501)return[30,0,10];if(k<=510)return[15,5,5];if(k<=525)return[5,10,0];if(k<=610)return[10,15,0];return[15,15,0];}
+function peanutRx(f){
+  const v=VARIETY[f.variety]||[10,20,20];
+  const pop=f.stand<3?[25,0,0]:f.stand<=4?[v[0]>25?15:10,0,0]:[5,0,5];
+  const parts=[v,plantPts(f.planting),pop,INSECT[f.insecticide],ROWP[f.row],TILL[f.tillage],
+    f.classic?[0,0,0]:[5,0,0],ROT[Math.min(f.rotation,3)],f.history?[0,10,15]:[0,0,0],f.irrigated?[0,10,15]:[0,0,0]];
+  const t=[0,1,2].map(i=>parts.reduce((s,p)=>s+p[i],0));
+  return{tswv:[t[0],cat(t[0],115,70)],ls:[t[1],cat(t[1],65,40)],wm:[t[2],cat(t[2],55,30)]};
+}
+const addDays=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+
+/* hourly: [{d:'YYYY-MM-DD',temp,rh,rain,soil|null}] in time order */
+function dailyTable(hourly,planting){
+  const end=addDays(planting,P.season), days=[], idx={};
+  const buf=[];
+  for(const h of hourly){
+    buf.push(h.temp); if(buf.length>24)buf.shift();
+    if(h.d<planting||h.d>=end)continue;
+    const soil=(h.soil==null||isNaN(h.soil))?buf.reduce((a,b)=>a+b,0)/buf.length+1.5:h.soil;
+    let r=idx[h.d]; if(!r){r=idx[h.d]={date:h.d,ls:0,wm:0,rain:0,n:0};days.push(r);}
+    if(h.rh>=P.lsRh&&h.temp>=P.lsT[0]&&h.temp<=P.lsT[1])r.ls++;
+    if(h.rh>=P.wmRh&&soil>=P.wmSt[0]&&soil<=P.wmSt[1])r.wm++;
+    r.rain+=h.rain||0; r.n++;
+  }
+  days.forEach((r,i)=>{r.dap=i;r.ev=r.rain>=P.aupRain?1:0;
+    let s=0;for(let j=Math.max(0,i-P.wmWin+1);j<=i;j++)s+=days[j].wm;r.wmWin=s;});
+  return days;
+}
+/* actual: null (assume every recommendation is applied) or {date:target} */
+function run(f,days,actual,simFrom=Infinity){
+  const rx=peanutRx(f), lc=rx.ls[1], wc=rx.wm[1];
+  let lsAcc=0,aup=0,lastLs=null,lastWm=null; const rows=[];
+  for(const r of days){
+    const dap=r.dap;
+    const lsProt=lastLs!==null&&dap-lastLs<P.lsProtect, wmProt=lastWm!==null&&dap-lastWm<P.wmProtect;
+    if(dap>=P.lsStart&&!lsProt)lsAcc+=r.ls;
+    if(dap>=P.aupEmerge&&!(lastLs!==null&&dap-lastLs<P.aupProtect))aup+=r.ev;
+    const lsRatio=lsAcc/P.lsThr[lc], wmRatio=r.wmWin/P.wmThr[wc];
+    const aupTrig=aup>=(lastLs===null?P.aupFirst:P.aupNext);
+    let action="wait",why=null;
+    if(dap<=P.lastSpray){
+      const overdue=lastLs!==null&&dap-lastLs>=P.maxInt[lc];
+      if(dap>=P.wmStart&&!wmProt&&wmRatio>=1){action="both";why=["w_wm",Math.round(r.wmWin),P.wmThr[wc]];}
+      else if(dap>=P.lsStart&&!lsProt&&(lsRatio>=1||overdue)){action="ls";
+        why=lsRatio>=1?["w_ls",Math.round(lsAcc),P.lsThr[lc]]:["w_cal",dap-lastLs];}
+      else if(Math.max(lsRatio,wmRatio)>=0.7){action="scout";why=["w_scout"];}
+    } else {why=["w_late"];}
+    const isSpray=action==="ls"||action==="both";
+    const applied=(actual&&dap<=simFrom)?(actual[r.date]||null):(isSpray?action:null);
+    rows.push({date:r.date,dap,lsAcc:Math.round(lsAcc),wmWin:r.wmWin,lsRatio,wmRatio,aup,aupTrig,action,why,applied,
+      lsProt,wmProt});
+    if(applied){ if(applied!=="wm"){lastLs=dap;lsAcc=0;aup=0;} if(applied!=="ls")lastWm=dap; }
+  }
+  return{rows,rx};
+}
+/* seeded demo weather (synthetic) */
+function synth(start,days,wet,seed){
+  let a=seed>>>0; const rnd=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const norm=()=>Math.sqrt(-2*Math.log(rnd()+1e-9))*Math.cos(2*Math.PI*rnd());
+  const out=[]; const hist=[];
+  for(let i=0;i<days;i++){
+    const d=addDays(start,i), wetDay=rnd()<0.35*wet, base=26+4*Math.sin(i/days*Math.PI)+norm()*1.2;
+    for(let h=0;h<24;h++){
+      const temp=base+5*Math.sin((h-9)/24*2*Math.PI)+norm()*0.8;
+      const rh=Math.max(30,Math.min(100,68+8*wet-18*Math.sin((h-9)/24*2*Math.PI)+(wetDay?12:0)+norm()*4));
+      const rain=wetDay&&rnd()<0.12?(-Math.log(rnd()+1e-9)-Math.log(rnd()+1e-9))*3:0;
+      hist.push(temp); if(hist.length>24)hist.shift();
+      out.push({d,temp,rh,rain,soil:hist.reduce((x,y)=>x+y,0)/hist.length+1.5});
+    }
+  }
+  return out;
+}
+function parseCsv(text){
+  const lines=text.split(/\r?\n/); let hi=lines.findIndex(l=>/^\s*"?(time|datetime|date)/i.test(l));
+  if(hi<0)throw new Error("e_header");
+  const head=lines[hi].split(",").map(s=>s.replace(/"/g,"").trim().toLowerCase());
+  const col=re=>head.findIndex(h=>re.test(h));
+  const ct=col(/^(time|datetime|date)/), cT=head.findIndex(h=>/temp/.test(h)&&!/soil/.test(h)), cR=col(/humid|^rh/), cP=col(/precip|rain/), cS=col(/soil/);
+  if(ct<0||cT<0||cR<0||cP<0)throw new Error("e_cols");
+  const out=[];
+  for(let i=hi+1;i<lines.length;i++){
+    const c=lines[i].split(","); if(c.length<=Math.max(ct,cT,cR,cP))continue;
+    const ts=c[ct].replace(/"/g,"").trim(), temp=parseFloat(c[cT]), rh=parseFloat(c[cR]);
+    if(!/^\d{4}-\d{2}-\d{2}/.test(ts)||isNaN(temp)||isNaN(rh))continue;
+    out.push({d:ts.slice(0,10),temp,rh,rain:parseFloat(c[cP])||0,soil:cS>=0?parseFloat(c[cS]):null});
+  }
+  if(out.length<48)throw new Error("e_rows");
+  return out;
+}
+if(typeof module!=="undefined")module.exports={peanutRx,dailyTable,run,synth,parseCsv,P};
+
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+/* ───────── text ───────── */
+const T={en:{
+title:"Peanut Rx *AI",
+sub:"Know when to spray your peanuts and how many sprays the season needs. Built on the Peanut Rx risk index and daily weather. Unofficial research prototype, not affiliated with the Peanut Rx program.",
+h_field:"Your field",h_rx:"Your pre-season risk",h_weather:"Add your weather",h_today:"Today's call",h_chart:"Disease pressure this season",h_log:"Spray log",h_about:"Read before you rely on this",
+f_variety:"Variety",f_plant:"Planting date",f_stand:"Final stand (plants per foot)",f_insect:"At-plant insecticide",f_row:"Row pattern",f_till:"Tillage",f_classic:"Classic herbicide applied",f_rot:"Years between peanut crops",f_hist:"Disease problems in this field before",f_irr:"Irrigated",
+o_other:"Other",o_none:"None",o_single:"Single rows",o_twin:"Twin rows",o_conv:"Conventional",o_red:"Reduced",o_yes:"Yes",o_no:"No",
+o_ls:"Leaf spot fungicide",o_both:"White mold + leaf spot",o_wm:"White mold only",
+d_tswv:"Tomato spotted wilt",d_ls:"Leaf spot",d_wm:"White mold",low:"Low",medium:"Medium",high:"High",pts:"points",
+b_wet:"Use example: wet season",b_dry:"Use example: dry season",f_upload:"Or upload hourly weather (CSV)",
+csv_help_t:"What the CSV needs",
+csv_help:"One row per hour with columns for time (YYYY-MM-DD HH:MM), air temperature in °C, relative humidity in %, and rain in mm. A soil temperature column is optional. The hourly CSV export from open-meteo.com works as is. This page cannot download weather by itself.",
+wx_ex_wet:"Showing a synthetic wet season starting at your planting date. These are not real observations.",
+wx_ex_dry:"Showing a synthetic dry season starting at your planting date. These are not real observations.",
+wx_file:(n,a,b)=>`Loaded ${n} days from your file, ${fmt(a)} to ${fmt(b)}.`,
+wx_none:"The weather data does not cover any days after this planting date. Check the planting date or upload a different file.",
+e_header:"Could not find a header row that starts with time or datetime.",e_cols:"Missing a column. The file needs time, temperature, humidity and rain.",e_rows:"Fewer than 48 usable hourly rows were found.",
+asof:(d,dap)=>`Slide to set today: ${fmt(d)}, day ${dap} after planting`,
+a_wait:"No spray needed today",a_scout:"Scout the field",a_ls:"Spray for leaf spot",a_both:"Spray for white mold and leaf spot",
+w_ls:(a,b)=>`Leaf spot infection hours since the last spray reached ${a}; the threshold for this field is ${b}.`,
+w_wm:(a,b)=>`White mold favorable hours over the last 14 days reached ${a}; the threshold for this field is ${b}.`,
+w_cal:n=>`${n} days since the last leaf spot spray, the longest interval allowed for this risk level.`,
+w_scout:"Pressure is above 70% of a spray threshold. Walk the field and watch the forecast.",
+w_late:"Past day 125 after planting. No further sprays are scheduled.",
+w_prot:"The last spray is still protecting the crop.",w_early:"Too early in the season for a first spray.",w_quiet:"Weather has not been favorable enough for infection.",
+p_ls:"Leaf spot fungicide, for example chlorothalonil at the labeled rate.",
+p_both:r=>`White mold fungicide plus a leaf spot partner, at the ${r} risk rate on your Peanut Rx spray card.`,
+k_ls:"Leaf spot hours since spray",k_wm:"White mold hours, 14 days",k_aup:"AU-Pnuts rain events",k_cnt:"Sprays so far",
+aup_yes:"trigger reached",aup_no:"below trigger",cal:n=>`calendar program: ${n}`,
+lg_ls:"Leaf spot pressure",lg_wm:"White mold pressure",lg_thr:"Spray threshold",lg_spray:"Spray",ax:"Days after planting",
+f_spdate:"Date you sprayed",f_sptarget:"What you sprayed",b_add:"Add spray",
+m_sim:"No sprays logged yet, so the page assumes every recommendation below was applied on the day it was made. Add your own sprays to switch to your real record.",
+m_act:"Using your logged sprays. Recommendations below are what the rules called for on each day.",
+t_date:"Date",t_action:"Recommendation",t_why:"Reason",none:"No sprays recommended up to this date.",
+about:["This is a research prototype. It has not yet been validated against field disease data, and it is not an official university or manufacturer tool.",
+"Risk points follow the 2026 Peanut Rx card. The daily thresholds are starting values taken from published advisories (AU-Pnuts, Virginia leaf spot hours, Florida stem rot work) and still need local calibration.",
+"Always read and follow the product label, and check with your county Extension agent before changing a spray program.",
+"Nothing you enter leaves your browser."]
+}};
+
+
+/* ───────── 12-month outlook graphic ───────── */
+const MO=["Dec","Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"], MD=[31,31,28,31,30,31,30,31,31,30,31,30];
+const HI=[65.0,62.1,66.2,73.5,79.9,87.4,92.8,93.2,92.4,89.0,81.3,71.2], LO=[43.7,39.9,43.4,49.2,55.7,63.8,71.3,72.9,72.7,67.8,57.1,45.9];
+const PR=[6.3,4.5,5.2,3.8,4.8,3.3,3.6,5.6,6.1,3.5,3.2,3.2], LEAN=[2,2,2,1,1,1,0,0,0,0,0,0];
+function outlookSvg(planting){
+  const W=920,L=150,R=10,PW=W-L-R, x=d=>L+PW*Math.max(0,Math.min(365,d))/365;
+  const start=Date.UTC(2026,11,1), di=(m,d)=>Math.round((Date.UTC(2027,m-1,d)-start)/864e5);
+  const mx=[];let acc=0;MD.forEach(n=>{mx.push(acc);acc+=n;});
+  const cx=i=>x(mx[i]+MD[i]/2), lab=(y,t1,t2)=>`<text x="8" y="${y}" font-size="11" font-weight="700" fill="var(--ink)">${t1}</text>`+(t2?`<text x="8" y="${y+12}" font-size="10" fill="var(--muted)">${t2}</text>`:"");
+  let g="";
+  // month grid + header
+  for(let i=0;i<12;i++){g+=`<line x1="${x(mx[i])}" x2="${x(mx[i])}" y1="24" y2="412" stroke="var(--line)" stroke-width="1"/>`;
+    g+=`<text x="${cx(i)}" y="15" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">${MO[i]}${i===0?" '26":i===1?" '27":""}</text>`;}
+  g+=`<rect x="${L}" y="0" width="${PW}" height="22" fill="none"/>`;
+  // forecast icons
+  g+=lab(44,"NOAA rain outlook","lean vs. normal");
+  const cloud=(X,Y,c,f)=>`<g transform="translate(${X-16},${Y})" fill="${f}" stroke="${c}" stroke-width="1.5"><path d="M8 18a7 7 0 0 1 1-14 9 9 0 0 1 17 2 6 6 0 0 1-1 12z"/></g>`;
+  for(let i=0;i<12;i++){const X=cx(i),k=LEAN[i],c=k?"var(--wet)":"var(--muted)";
+    g+=cloud(X,26,c,k===2?"var(--wet)":"none");
+    if(k)for(let j=0;j<(k===2?3:2);j++){const dx=(k===2?[-8,0,8]:[-4,4])[j];g+=`<line x1="${X+dx}" y1="48" x2="${X+dx-2}" y2="55" stroke="var(--wet)" stroke-width="2" stroke-linecap="round"/>`;}
+    else g+=`<text x="${X}" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">?</text>`;
+    g+=`<text x="${X}" y="68" text-anchor="middle" font-size="10" font-weight="700" fill="${c}">${["no signal","wet lean","WETTER"][k]}</text>`;}
+  // temperature band
+  g+=lab(98,"Normal high / low","°F, Dothan AL");
+  const ty=v=>132-(v-38)/(94-38)*50, pts=a=>a.map((v,i)=>cx(i).toFixed(1)+","+ty(v).toFixed(1)).join(" ");
+  g+=`<polygon points="${pts(HI)} ${LO.map((v,i)=>cx(11-i).toFixed(1)+","+ty(LO[11-i]).toFixed(1)).join(" ")}" fill="var(--accent)" opacity=".14"/>`;
+  g+=`<polyline points="${pts(HI)}" fill="none" stroke="var(--accent)" stroke-width="2"/><polyline points="${pts(LO)}" fill="none" stroke="var(--series2)" stroke-width="2"/>`;
+  for(let i=0;i<12;i++){g+=`<text x="${cx(i)}" y="${ty(HI[i])-5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${Math.round(HI[i])}°</text><text x="${cx(i)}" y="${ty(LO[i])+13}" text-anchor="middle" font-size="10" fill="var(--muted)">${Math.round(LO[i])}°</text>`;}
+  // rain bars
+  g+=lab(190,"Normal rain","inches per month");
+  const base=222,ry=v=>v/7*52;
+  for(let i=0;i<12;i++){const w=PW*MD[i]/365-10,k=LEAN[i];
+    g+=`<rect x="${cx(i)-w/2}" y="${base-ry(PR[i])}" width="${w}" height="${ry(PR[i])}" fill="${k?"var(--wet)":"var(--muted)"}" opacity="${k===2?1:.45}"/>`;
+    g+=`<text x="${cx(i)}" y="${base-ry(PR[i])-4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${PR[i].toFixed(1)}</text>`;}
+  g+=`<line x1="${L}" x2="${W-R}" y1="${base}" y2="${base}" stroke="var(--ink)" stroke-width="1"/>`;
+  // ENSO strip
+  g+=lab(246,"Pacific pattern","ENSO forecast");
+  const seg=(d1,d2,y,h,fill,op,txt,tc)=>{const X1=x(d1),X2=x(d2);if(X2-X1<2)return"";
+    return`<rect x="${X1}" y="${y}" width="${X2-X1}" height="${h}" fill="${fill}" opacity="${op}"/>`+(txt?`<text x="${(X1+X2)/2}" y="${y+h/2+3.5}" text-anchor="middle" font-size="10" font-weight="700" fill="${tc||"var(--ink)"}">${txt}</text>`:"");};
+  g+=seg(0,90,236,18,"var(--high)",1,"Very strong El Niño","#fff")+seg(90,182,236,18,"var(--high)",.4,"El Niño weakening")
+    +seg(182,274,236,18,"var(--muted)",.3,"Neutral favored")+seg(274,365,236,18,"var(--wet)",.4,"La Niña possible");
+  g+=`<line x1="0" x2="${W}" y1="268" y2="268" stroke="var(--ink)" stroke-width="1.5"/>`;
+  // peanut rows
+  const pm=+planting.slice(5,7),pd=+planting.slice(8,10),P0=di(pm,pd);
+  g+=lab(290,"Crop stage","typical runner timing");
+  g+=seg(di(3,1),P0,280,18,"var(--muted)",.25,"Land prep")+seg(P0,P0+35,280,18,"var(--low)",.3,"Emerge")
+    +seg(P0+35,P0+70,280,18,"var(--low)",.5,"Bloom, peg")+seg(P0+70,P0+135,280,18,"var(--low)",.75,"Pod fill")
+    +seg(P0+135,P0+150,280,18,"var(--accent)",1,"Dig","#fff");
+  if(P0+152<350)g+=`<use href="#pod" x="${x(P0+152)}" y="278" width="11" height="21"/><use href="#pod" x="${x(P0+152)+12}" y="278" width="11" height="21"/>`;
+  g+=`<text x="${x(P0)}" y="278" text-anchor="middle" font-size="12" fill="var(--ink)">▲</text>`;
+  g+=lab(326,"TSWV risk points","by planting date (Peanut Rx)");
+  [[di(4,15),di(5,1),30,"var(--high)",1,"#fff"],[di(5,1),di(5,11),15,"var(--med)",.8],[di(5,11),di(5,26),5,"var(--low)",.6],[di(5,26),di(6,11),10,"var(--med)",.5],[di(6,11),di(6,26),15,"var(--med)",.8]]
+    .forEach(([a,b,p,c,o,tc])=>{g+=seg(a,b,316,18,c,o,p,tc);});
+  g+=`<line x1="${x(P0)}" x2="${x(P0)}" y1="312" y2="338" stroke="var(--ink)" stroke-width="2"/>`;
+  g+=lab(362,"Leaf spot sprays","35 to 120 days after planting");
+  g+=seg(P0+30,P0+125,352,18,"var(--accent)",.3,"");
+  CAL.forEach(c=>{if(P0+c<=365)g+=`<text x="${x(P0+c)}" y="366" text-anchor="middle" font-size="11" fill="var(--accent)">▼</text>`;});
+  g+=lab(398,"White mold window","warm soil, humid canopy");
+  g+=seg(P0+45,P0+110,388,18,"var(--series2)",.3,"")+seg(P0+60,P0+105,388,18,"var(--series2)",.75,"Peak risk","#fff");
+  return g;
+}
+/* ───────── UI ───────── */
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+const lang="en";
+let wx={kind:"wet",hourly:null}, sprays={}, result=null, days=[], cur=[];
+const t=(k,...a)=>{const v=T[lang][k];return typeof v==="function"?v(...a):v;};
+const col={low:"var(--low)",medium:"var(--med)",high:"var(--high)"};
+Object.keys(VARIETY).forEach(v=>{const o=document.createElement("option");o.textContent=v;if(v==="Georgia-06G")o.selected=true;$("variety").appendChild(o);});
+
+function field(){return{variety:$("variety").value,planting:$("planting").value||"2027-05-15",stand:+$("stand").value||4,
+  insecticide:$("insecticide").value,row:$("row").value,tillage:$("tillage").value,classic:$("classic").value==="1",
+  rotation:+$("rotation").value,history:$("history").value==="1",irrigated:$("irrigated").value==="1"};}
+function hourly(f){return wx.kind==="file"?wx.hourly:synth(f.planting,150,wx.kind==="wet"?1.3:0.5,wx.kind==="wet"?11:7);}
+
+function compute(){
+  const f=field(); cur=hourly(f); days=dailyTable(cur,f.planting);
+  const act=Object.keys(sprays).length?sprays:null;
+  result=run(f,days,act);
+  const s=$("asof"); s.max=Math.max(days.length-1,0); if(+s.value>+s.max)s.value=s.max;
+  render();
+}
+function whyText(r){
+  if(r.why){const[k,...a]=r.why;return t(k,...a);}
+  if(r.lsProt||r.wmProt)return t("w_prot"); if(r.dap<P.lsStart)return t("w_early"); return t("w_quiet");
+}
+const PODPATH="M10 1.5c-5 0-8 3.8-8 8 0 3.2 2 4.4 2 7.5s-2 4.3-2 7.5c0 5 3.6 8.5 8 8.5s8-3.5 8-8.5c0-3.2-2-4.4-2-7.5s2-4.3 2-7.5c0-4.2-3-8-8-8z";
+function podMeter(frac){const n=Math.max(1,Math.min(8,Math.round(frac*8)));let h="";
+  for(let i=0;i<8;i++)h+=`<svg viewBox="0 0 20 38" aria-hidden="true"><path d="${PODPATH}" fill="${i<n?"currentColor":"none"}" stroke="${i<n?"currentColor":"var(--line)"}" stroke-width="1.6"/></svg>`;return h;}
+function render(){
+
+  document.querySelectorAll("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));
+  $("outlook").innerHTML=outlookSvg(field().planting);
+  const rx=result.rx, max={tswv:150,ls:105,wm:80};
+  $("risks").innerHTML=["ls","wm","tswv"].map(k=>`<div class="risk" style="--c:${col[rx[k][1]]}"><div class="nm">${t("d_"+k)}</div>
+    <div class="row"><span class="pts">${rx[k][0]}</span><span class="nm">${t("pts")}</span><span class="pill">${t(rx[k][1])}</span></div>
+    <div class="meter" title="${rx[k][0]} / ${max[k]}">${podMeter(rx[k][0]/max[k])}</div></div>`).join("");
+  $("wx-status").textContent=wx.kind==="file"?(days.length?t("wx_file",days.length,days[0].date,days[days.length-1].date):t("wx_none")):t("wx_ex_"+wx.kind);
+  $("mode-note").textContent=Object.keys(sprays).length?t("m_act"):t("m_sim");
+  $("chips").innerHTML=Object.keys(sprays).sort().map(d=>`<span class="chip">${d} · ${t("o_"+sprays[d])}<button type="button" data-d="${d}" aria-label="remove">×</button></span>`).join("");
+  if(!result.rows.length){$("call").innerHTML=`<p>${t("wx_none")}</p>`;$("facts").innerHTML="";$("recs").innerHTML="";$("chart").innerHTML="";$("answers").innerHTML="";$("asof-label").textContent="";return;}
+  const i=+$("asof").value, r=result.rows[i];
+  $("asof-label").textContent=t("asof",r.date,r.dap);
+  const c={wait:"var(--low)",scout:"var(--med)",ls:"var(--high)",both:"var(--high)"}[r.action];
+  const prod=r.action==="ls"?t("p_ls"):r.action==="both"?t("p_both",t(rx.wm[1]).toLowerCase()):"";
+  $("call").style.setProperty("--c",c);
+  $("call").innerHTML=`<div class="when">${fmt(r.date)} · day ${r.dap} after planting</div><div class="what">${t("a_"+r.action)}</div><p>${whyText(r)}</p>${prod?`<p>${prod}</p>`:""}<svg class="wm" viewBox="0 0 260 150" aria-hidden="true"><use href="#plant"/></svg>`;
+  $("facts").innerHTML=`<div class="fact"><b>${r.lsAcc} / ${P.lsThr[rx.ls[1]]}</b>${t("k_ls")}</div>
+    <div class="fact"><b>${r.wmWin} / ${P.wmThr[rx.wm[1]]}</b>${t("k_wm")}</div>
+    <div class="fact"><b>${r.aup}</b>${t("k_aup")} · ${t(r.aupTrig?"aup_yes":"aup_no")}</div>`;
+  /* the two answers: when is the next spray, and how many this season */
+  const pr=projections(field(),i), isS=x=>x.action==="ls"||x.action==="both";
+  const cnt=k=>pr[k].filter(x=>x.applied).length+((isS(r)&&!r.applied)?0:0), nxt=k=>pr[k].find(x=>x.applied&&x.dap>r.dap);
+  const done=result.rows.slice(0,i+1).filter(x=>x.applied).length;
+  const tot=[cnt("dry"),cnt("typical"),cnt("wet")], lo=Math.min(...tot), hi=Math.max(...tot), typ=tot[1];
+  let whenA,whenP;
+  if(isS(r)){whenA="Today";whenP=`${t("a_"+r.action)}. ${whyText(r)}`;}
+  else{const ns=[nxt("dry"),nxt("typical"),nxt("wet")].filter(Boolean);
+    if(!ns.length){whenA="No more sprays";whenP="The spray window for this planting date has closed.";}
+    else{const n=nxt("typical")||ns[0], e=Math.min(...ns.map(x=>x.dap)), l=Math.max(...ns.map(x=>x.dap));
+      whenA=`${fmt(n.date)} <small>in about ${n.dap-r.dap} days</small>`;
+      whenP=e===l?`Expected on that date in dry, typical and wet weather alike.`:`With typical weather. As early as ${fmt(addDays(r.date,e-r.dap))} if it turns wet, as late as ${fmt(addDays(r.date,l-r.dap))} if it stays dry. The date moves with the weather, so check back daily.`;}}
+  const diff=CAL.length-typ, cmp=diff>0?`${diff} fewer than`:diff<0?`${-diff} more than`:"the same as";
+  const manyP=typ>done?`${done} done so far, about ${typ-done} still to come. ${lo===hi?`Dry, typical and wet weather all give ${typ}.`:`Expect ${lo} in a dry season and ${hi} in a wet one.`} That is ${cmp} the ${CAL.length} sprays of a 14-day calendar program.`
+    :`All ${done} are done. That is ${cmp} the ${CAL.length} sprays of a 14-day calendar program.`;
+  $("answers").innerHTML=`<div class="ans"><div class="q">When to spray next</div><div class="a">${whenA}</div><p>${whenP}</p></div>
+    <div class="ans"><div class="q">How many sprays this season</div><div class="a">${lo===hi?typ:`${typ} <small>likely, ${lo} to ${hi} possible</small>`}</div><p>${manyP}</p></div>`;
+  /* full schedule: done, due today, projected */
+  const sched=pr.typical.filter(x=>x.applied).map(x=>({...x,status:x.dap<=r.dap?"Done":"Projected"}));
+  if(isS(r)&&!r.applied)sched.push({...r,applied:r.action,status:"Due today"});
+  sched.sort((p,q)=>p.dap-q.dap);
+  const sc={Done:"var(--low)","Due today":"var(--high)",Projected:"var(--muted)"}, nm={ls:"Leaf spot",both:"White mold + leaf spot",wm:"White mold"};
+  $("recs").innerHTML=sched.length?sched.map((x,k)=>`<tr><td class="n">${k+1}</td><td class="n">${fmt(x.date)}</td><td class="n">${x.dap}</td><td>${nm[x.applied]}</td><td><span class="st" style="--c:${sc[x.status]}">${x.status}</span></td><td>${x.status==="Projected"?"Projected with typical weather":(result.rows[x.dap]&&isS(result.rows[x.dap])?whyText(result.rows[x.dap]):"From your spray log")}</td></tr>`).join(""):`<tr><td colspan="6">${t("none")}</td></tr>`;
+  chart(i,sched);
+}
+const SCN=[["dry",0.5,21],["typical",0.9,22],["wet",1.3,23]];
+function projections(f,i){
+  const today=result.rows[i], act={}; result.rows.slice(0,i+1).forEach(x=>{if(x.applied)act[x.date]=x.applied;});
+  const past=cur.filter(h=>h.d<=today.date), remain=Math.max(0,P.lastSpray+3-today.dap), out={};
+  for(const[name,wet,seed]of SCN){const fut=remain?synth(addDays(today.date,1),remain,wet,seed):[];
+    out[name]=run(f,dailyTable(past.concat(fut),f.planting),act,today.dap).rows;}
+  return out;
+}
+function chart(asof,sched){
+  const R=result.rows.slice(0,asof+1),W=720,H=300,L=40,Rt=12,Tp=40,B=86,N=150,YM=2.5,yb=H-B,PW=W-L-Rt;
+  const x=d=>L+PW*Math.min(d,N)/N, y=v=>Tp+(yb-Tp)*(1-Math.min(v,YM)/YM), a=R[R.length-1];
+  const path=k=>R.map((r,i)=>(i?"L":"M")+x(r.dap).toFixed(1)+" "+y(r[k]).toFixed(1)).join("");
+  let g=`<rect x="${L}" y="${y(.7)}" width="${PW}" height="${yb-y(.7)}" fill="var(--low)" opacity=".10"/><rect x="${L}" y="${y(1)}" width="${PW}" height="${y(.7)-y(1)}" fill="var(--med)" opacity=".18"/><rect x="${L}" y="${Tp}" width="${PW}" height="${y(1)-Tp}" fill="var(--high)" opacity=".09"/>`;
+  g+=`<text x="${W-Rt-4}" y="${y(1)-5}" text-anchor="end" font-size="10" font-weight="700" fill="var(--high)">SPRAY ZONE</text><text x="${W-Rt-4}" y="${y(.7)-4}" text-anchor="end" font-size="10" font-weight="700" fill="var(--med)">SCOUT</text><text x="${W-Rt-4}" y="${yb-5}" text-anchor="end" font-size="10" font-weight="700" fill="var(--low)">OK</text>`;
+  for(const v of[0,1,2])g+=`<line x1="${L}" x2="${W-Rt}" y1="${y(v)}" y2="${y(v)}" stroke="${v===1?"var(--high)":"var(--line)"}" stroke-width="${v===1?1.5:1}" ${v===1?'stroke-dasharray="5 4"':""}/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v*100}%</text>`;
+  for(let d=0;d<=N;d+=20)g+=`<text x="${x(d)}" y="${yb+15}" text-anchor="middle" font-size="11" fill="var(--muted)">${d}</text>`;
+  g+=`<text x="${L+PW/2}" y="${yb+30}" text-anchor="middle" font-size="11" fill="var(--muted)">Days after planting</text>`;
+  if(a.dap<N)g+=`<rect x="${x(a.dap)}" y="${Tp}" width="${x(N)-x(a.dap)}" height="${yb-Tp}" fill="var(--surface)" opacity=".55"/><text x="${(x(a.dap)+x(N))/2}" y="${Tp+14}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--muted)">PROJECTED</text>`;
+  g+=`<path d="${path("wmRatio")}" fill="none" stroke="var(--series2)" stroke-width="2"/><path d="${path("lsRatio")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+  g+=`<line x1="${x(a.dap)}" x2="${x(a.dap)}" y1="${Tp-8}" y2="${yb}" stroke="var(--ink)" stroke-width="2"/><text x="${x(a.dap)}" y="${Tp-12}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)" style="paint-order:stroke" stroke="var(--surface)" stroke-width="3">TODAY</text>`;
+  g+=`<circle cx="${x(a.dap)}" cy="${y(a.lsRatio)}" r="4.5" fill="var(--accent)"/><circle cx="${x(a.dap)}" cy="${y(a.wmRatio)}" r="4.5" fill="var(--series2)"/>`;
+  sched.forEach((s,k)=>{const X=x(s.dap),on=s.status==="Done",c=s.status==="Due today"?"var(--high)":"var(--accent)";
+    g+=`<line x1="${X}" x2="${X}" y1="22" y2="${yb}" stroke="${c}" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${X}" cy="12" r="9" fill="${on||s.status==="Due today"?c:"var(--surface)"}" stroke="${c}" stroke-width="2"/><text x="${X}" y="16" text-anchor="middle" font-size="11" font-weight="700" fill="${on||s.status==="Due today"?"var(--on-accent)":c}">${k+1}</text>`;});
+  g+=`<text x="${L}" y="${yb+50}" font-size="10" font-weight="700" fill="var(--muted)">14-DAY CALENDAR PROGRAM, ${CAL.length} SPRAYS</text><line x1="${L}" x2="${W-Rt}" y1="${yb+70}" y2="${yb+70}" stroke="var(--line)"/>`;
+  CAL.forEach(c=>{g+=`<text x="${x(c)}" y="${yb+70}" text-anchor="middle" font-size="12" fill="var(--muted)">▼</text>`;});
+  $("chart").innerHTML=g;
+}
+["variety","planting","stand","insecticide","row","tillage","classic","rotation","history","irrigated"].forEach(id=>$(id).addEventListener("change",compute));
+$("asof").addEventListener("input",render);
+$("ex-wet").addEventListener("click",()=>{wx={kind:"wet"};$("wx-err").textContent="";compute();});
+$("ex-dry").addEventListener("click",()=>{wx={kind:"dry"};$("wx-err").textContent="";compute();});
+$("csv").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();
+  rd.onload=()=>{try{wx={kind:"file",hourly:parseCsv(rd.result)};$("wx-err").textContent="";compute();$("asof").value=$("asof").max;render();}
+    catch(err){$("wx-err").textContent=t(err.message)||String(err.message);}};rd.readAsText(file);});
+$("sp-add").addEventListener("click",()=>{const d=$("sp-date").value;if(!d)return;sprays[d]=$("sp-target").value;compute();});
+$("chips").addEventListener("click",e=>{const d=e.target.dataset.d;if(d){delete sprays[d];compute();}});
+compute();
+}
+</script>
+</body>
+</html>
